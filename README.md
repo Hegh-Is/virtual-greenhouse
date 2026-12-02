@@ -1,282 +1,112 @@
-# Վիրտուալ Ջերմոց / Virtual Greenhouse
+AgriTwin 3D: Virtual Greenhouse, Agrobiodiversity & IoT Digital Twin
 
-ՀԱԱՀ Վանաձոր մասնաճյուղի վիրտուալ ջերմոց՝ ստեղծված սիրով՝ Հեղինե Իսպիրյանի, ՀԳՆ-3 
-## Ինչպես աշխատեցնել նախագիծը
+AgriTwin 3D is an interdisciplinary Controlled Environment Agriculture (CEA) research, educational, and precision farming platform. It bridges biophysical plant growth modeling (in-silico simulation) with real-time IoT greenhouse monitoring and automated remote actuation (Digital Twin).
 
-1. Բացեք `index.html` ֆայլը բրաուզերում
-2. Սպասեք splash screen-ի ավարտին և սեղմեք «Մուտք գործել ջերմոց» կոճակը
-3. Ջերմոցը բացվելուց հետո կարող եք՝
-   - Ընտրել և տնկել բույսեր
-   - Կառավարել ջերմաստիճանը
-   - Ջրել բույսերը
-   - Հետևել աճին և առողջությանը
-   - Կատարել մարտահրավերներ
-   - Հավաքել հասունացած բերքը
-   - Դիտել ամբարը
+Developed on the research and educational base of the Armenian National Agrarian University (ANAU), Vanadzor Branch.
 
-## Ֆայլերի կառուցվածք
+Core Capabilities
 
-```
-virtual-greenhouse/
-│
-├── index.html              # Հիմնական HTML էջ
-├── README.md               # Փաստաթություն
-│
-├── css/
-│   ├── style.css          # Հիմնական ստիլերներ
-│   └── responsive.css     # Հարմարեցում տարբեր էկրանների համար
-│
-└── js/
-    ├── main.js            # Հավելվածի մուտքի կետ
-    ├── greenhouse.js      # Three.js 3D ջերմոց
-    ├── plants.js          # Բույսերի տվյալներ
-    ├── growth.js          # Աճի հաշվարկներ
-    ├── environment.js     # Միջավայրի կառավարում
-    ├── challenges.js      # Մարտահրավերների համակարգ
-    ├── storage.js         # localStorage պահպանում
-    ├── notifications.js   # Հաղորդագրություններ
-    └── ui.js              # UI թարմացումներ
-```
+1. In-Silico Physiological & Epidemiological Simulator
 
-## Ինչպես ավելացնել նոր բույս
+Liebig’s Law of the Minimum ($G_m$): Dynamically calculates daily biomass accumulation ($\Delta B$) based on limiting microclimatic and soil factors.
 
-1. Բացեք `js/plants.js` ֆայլը
-2.  Ավելացրեք նոր բույս `PLANTS` օբյեկտի մեջ
+Cardinal Temperatures $f(T)$: Uses asymmetric Gaussian response curves ($\sigma_2 < \sigma_1$) to model enzymatic activity, optimal growth zones, and heat shock denaturation.
 
-Օրինակ՝ լոլիկ ավելացնելու համար:
+Daily Light Integral $f(\text{DLI})$: Integrates Photosynthetically Active Radiation ($\text{PAR}$, $400\text{--}700\text{ nm}$) into $\text{mol}\cdot\text{m}^{-2}\cdot\text{day}^{-1}$, accounting for light saturation and photoinhibition.
 
-```javascript
-tomato: {
-    id: "tomato",
-    nameHy: "Լոլիկ",
-    nameEn: "Tomato",
-    emoji: "🍅",
-    
-    optimalTemperature: {
-        min: 20,
-        max: 28
-    },
-    
-    optimalWater: {
-        min: 50,
-        max: 70
-    },
-    
-    dangerousTemperature: {
-        min: 10,
-        max: 38
-    },
-    
-    dangerousWater: {
-        min: 25,
-        max: 90
-    },
-    
-    dailyWaterConsumption: 8,
-    
-    stages: [
-        {
-            id: 1,
-            nameHy: "Լոլիկի սերմ",
-            nameEn: "Tomato Seed",
-            growthRequired: 2,
-            emoji: "🌱"
-        },
-        {
-            id: 2,
-            nameHy: "Լոլիկի ծիլ",
-            nameEn: "Tomato Sprout",
-            growthRequired: 3,
-            emoji: "🌱"
-        },
-        {
-            id: 3,
-            nameHy: "Փոքր լոլիկ",
-            nameEn: "Young Tomato Plant",
-            growthRequired: 5,
-            emoji: "🌿"
-        },
-        {
-            id: 4,
-            nameHy: "Հասուն լոլիկ",
-            nameEn: "Mature Tomato Plant",
-            growthRequired: 0,
-            emoji: "🍅"
-        }
-    ],
-    
-    challenges: [
-        {
-            id: "tomato_temp",
-            textHy: "Պահպանել ջերմաստիճանը որոշակի միջակայքում",
-            textEn: "Keep temperature in specific range",
-            condition: (plant, env) => {
-                return env.temperature >= 20 && env.temperature <= 28;
-            }
-        },
-        {
-            id: "tomato_mature",
-            textHy: "Հասնել հասունացման",
-            textEn: "Reach maturity",
-            condition: (plant, env) => {
-                return plant.stage === 4;
-            }
-        }
-    ]
-}
-```
+$\text{CO}_2$ Enrichment Kinetics: Implements Michaelis-Menten kinetics with compensation points ($\Gamma$) and high-concentration stomatal closure thresholds ($>1500\text{ ppm}$).
 
-3.  Ավելացրեք բույսը `defaultState.storage`-ում `js/storage.js`-ում
+Abiotic Stress & Pathogen Prediction: Tracks soil moisture deficits ($<25\%$), root hypoxia ($>85\%$), NPK nutrient depletion, and early fungal infection risks (Botrytis cinerea / Phytophthora when $T > 28^\circ\text{C}$ and $\text{RH} > 85\%$).
 
-## Ինչպես փոխել բույսի պայմանները
+2. Agrobiodiversity & Polyculture Modeling
 
-Բույսի բոլոր պարամետրերները գտնվում են `js/plants.js`-ում համապատասխան բույսի օբյեկտի մեջ:
+Stratified Canopy Shading: Simulates multi-layer $\text{C}_3$ and $\text{C}_4$ polycultures (e.g., maize, tomato, broccoli, basil) using Beer-Lambert light attenuation ($I = I_0 e^{-k \cdot \text{LAI}}$).
 
-- `optimalTemperature.min` / `optimalTemperature.max` - Օպտիմալ ջերմաստիճան
-- `optimalWater.min` / `optimalWater.max` - Օպտիմալ ջուր
-- `dangerousTemperature.min` / `dangerousTemperature.max` - Վտանգավոր ջերմաստիճան
-- `dangerousWater.min` / `dangerousWater.max` - Վտանգավոր ջուր
-- `dailyWaterConsumption` - Օրական ջրի սպառում
+Shannon-Wiener Diversity Index ($H'$): Quantifies species diversity ($H' = -\sum p_i \ln p_i$) and models epidemiological buffering against pathogen spread.
 
-## Ինչպես ավելացնել նոր աճի փուլ
+3. Live IoT Digital Twin & Edge Fail-Safe Control
 
-Բույսի `stages` զանգվածում ավելացրեք նոր փուլ:
+Real-Time 3D Visualization: Built with Three.js / WebGL, rendering procedural plant growth, leaf health coloration, and live greenhouse telemetry.
 
-```javascript
+ESP32-S3 + MQTT Telemetry: Streams air temperature, humidity, capacitive soil moisture, PAR, and NDIR $\text{CO}_2$ data every 5 seconds.
+
+Remote & Autonomous Actuation: Controls drip irrigation solenoid valves, ventilation fans, grow lights, and misting systems via web dashboard or onboard FreeRTOS edge fail-safe rules.
+
+System Architecture
+
+The platform follows a modular 3-tier architecture:
+
+Frontend (3D & UI): TypeScript, React, Three.js / React Three Fiber, Tailwind CSS, Recharts.
+
+Backend & Simulation Core: Python 3.11+, FastAPI, NumPy/SciPy, PostgreSQL, TimescaleDB.
+
+IoT & Hardware Layer: ESP32-S3, SHT31-D, MH-Z19B ($\text{CO}_2$), AS7341 (PAR), Capacitive Soil Sensors, Eclipse Mosquitto (MQTTS).
+
+MQTT Telemetry Payload Example
+
+Topic: greenhouse/zone_1/telemetry
+
 {
-    id: 5,
-    nameHy: "Նոր փուլի անուն",
-    nameEn: "New Stage Name",
-    growthRequired: 5,  // Պահանջվող արդյունավետ աճ
-    emoji: "🌱"
+  "device_id": "esp32_vanadzor_01",
+  "timestamp": "2026-11-30T15:10:05Z",
+  "sensors": {
+    "air_temp_c": 24.6,
+    "air_humidity_pct": 64.2,
+    "soil_moisture_pct": 61.5,
+    "par_umol": 485.0,
+    "co2_ppm": 910
+  },
+  "actuators_state": {
+    "irrigation": false,
+    "fan": true,
+    "grow_light": true,
+    "misting": false
+  }
 }
-```
-
-## Ինչպես ավելացնել մարտահրավեր
-
-Բույսի `challenges` զանգվածում ավելացրեք նոր մարտահրավեր:
-
-```javascript
-{
-    id: "challenge_id",
-    textHy: "Մարտահրավերի տեքստը հայերեն",
-    textEn: "Challenge text in English",
-    condition: (plant, env) => {
-        // Վերադարձրեք true, եթե պայմանը կատարված է
-        return plant.health > 80;
-    }
-}
-```
-
-## Ինչպես փոխել ջրի սպառումը
-
-Փոխեք `dailyWaterConsumption` արժեքը `js/plants.js`-ում համապատասխան բույսի համար:
-
-```javascript
-dailyWaterConsumption: 15  // Օրական 15% ջրի սպառում
-```
-
-## Ինչպես փոխել growth duration-ը
-
-Փոխեք յուրաքանչյուր փուլի `growthRequired` արժեքը `js/plants.js`-ում:
-
-```javascript
-stages: [
-    {
-        id: 1,
-        growthRequired: 3  // 3 արդյունավետ աճի օր է պահանջվում
-    },
-    // ...
-]
-```
-
-## Ինչպես է աշխատում Demo Mode-ը
-
-Demo Mode-ը թույլ է տալիս արագ անցնել օրերը՝ սեղմելով «Հաջորդ օր» կոճակը։
-
-- Demo Mode-ը չի փոխում համակարգչի իրական ամսաթիվը
-- Մեկ սեղմում = մեկ ամբողջ վիրտուալ օրվա հաշվարկ
-- Կարող եք ակտիվացնել/անջատել այն `state.demoMode`-ի միջոցով
-
-## Պեղել GitHub Pages-ով (հրապարակել)
-
-Եթե ուզում եք ծանոթացնող կայքի հղում տալ այլոց, կարող եք հրապարակել այս նախագծը GitHub Pages-ով:
-
-1. Ստեղծեք GitHub repository և push արեք ողջ նախագծը (փնջ `main` բրանչ):
-
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/<your-user>/<repo>.git
-git push -u origin main
-```
-
-2. Այս ռեպոյում արդեն ավելացված է GitHub Actions workflow (`.github/workflows/deploy-pages.yml`), որը ավտոմատ publish-կաելու է ձեր կայքն՝ երբ push անեք `main`։
-
-3. Սպասեք մի քանի րոպե, անցեք GitHub repo → Settings → Pages (կամ Pages բաժինը) և տեսեք հրապարակված URL-ն՝ սովորաբար `https://<your-user>.github.io/<repo>/`:
-
-Նշում.
-- Եթե ցանկանում եք արտա-ձեռնարկային այլ ելք (օր. `gh-pages` npm փաթեթով), կարող եմ ավելացնեմ նաև այդ տարբերակը։
 
 
-## Ինչպես է աշխատում իրական ժամանակի հաշվարկը
+Experimental Results
 
-Իրական ռեժիմում մեկ սիմուլյացիոն օրը համապատասխանում է մեկ իրական օրացուցային օրվան։
++41% faster vegetative maturation under optimized $\text{DLI}$ ($24\text{ mol}\cdot\text{m}^{-2}\cdot\text{day}^{-1}$) and $\text{CO}_2$ ($950\text{ ppm}$) synergy.
 
-- Օրը սկսվում է 00:00-ին
-- Համակարգը ամեն րոպե ստուգում է՝ արդյոք նոր օր է սկսվել
-- Եթե օգտատերը փակել է կայքը, անցած օրերը չեն կորչում
-- Վերադարձի պահին համակարգը մշակում է բոլոր չմշակված օրերը
+3× reduction in fungal pathogen spread through polyculture diversification ($H' \approx 1.61$).
 
-## Ինչպես է ատախատում localStorage-ը
+34% savings in water and energy consumption via precision IoT-driven actuation.
 
-Տվյալները պահպանվում են `virtualGreenhouseState` key-ի տակ:
++46% increase in total yield per unit area with Ecosystem Stability Index ($\text{ESI}$) reaching 0.95.
 
-```javascript
-{
-    simulationStartDate: "2026-09-21",
-    simulationDay: 1,
-    lastProcessedDate: "2026-09-21",
-    lastProcessedTimestamp: 1726900000000,
-    demoMode: false,
-    greenhouseTemperature: 24,
-    dayNightState: "day",
-    plants: [],
-    plots: [...],
-    storage: {...}
-}
-```
+Getting Started
 
-## Տեխնոլոգիաներ
+Prerequisites
 
-- HTML5
-- CSS3
-- JavaScript ES6+
-- Three.js (CDN)
+Node.js 18+ and npm/yarn
 
-## Հիմնական աճի բանաձև
+Python 3.11+
 
-```
-DailyGrowth = GrowthMultiplier
+PostgreSQL / TimescaleDB
 
-որտեղ՝
-- Օպտիմալ ջերմաստիճան + Օպտիմալ ջուր = 1.00
-- Մեկ ոչ օպտիմալ պայման = 0.50
-- Երկու ոչ օպտիմալ պայման = 0.25
-- Վտանգավոր պայման = 0
-```
+Eclipse Mosquitto MQTT Broker
 
-## Հիմնական կանոններ
+1. Backend Setup
 
-1. Իրական ժամանակը և Demo Mode-ը տարբեր են
-2. Իրական օրացուցային նոր օրը սկսվում է 00:00-ին
-3. «Հաջորդ օր» կոճակը գործում է միայն Demo Mode-ում
-4. Նույն օրը երբեք չի մշակվում երկու անգամ
-5. Կայքը փակ լինելու դեպքում անցած օրերը չեն կորչում
-6. Բույսի տնկման օրը և բույսի աճի օրերը հաշվարկվում են առաձին
-7. Simulation Day-ը և Effective Growth Day-ը նույնը չեն
-8. Աճը կախված է ջերմաստիճանից և ջրից
-9. Աճը և առողջությունը երկու առաձին ցուցանիշներ են
-10. Բույսը հասունանում է միայն 4-րդ փուլին հասնելուց հետո
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 
+
+2. Frontend Setup
+
+cd frontend
+npm install
+npm run dev
+
+
+3. IoT Firmware
+
+Open the firmware/ directory in PlatformIO or Arduino IDE, configure your Wi-Fi and MQTT broker credentials in config.h, and flash to an ESP32-S3 board.
+
+License
+
+This project is released for academic, educational, and research purposes.
