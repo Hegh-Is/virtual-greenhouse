@@ -1,0 +1,16 @@
+{
+  "name": "virtual-greenhouse",
+  "version": "1.0.0",
+  "description": "ՀԱԱՀ Վանաձոր մասնաճյուղի վիրտուալ ջերմոց՝ ստեղծված սիրով՝ Հեղինե Իսպիրյանի, ՀԳՆ-3 2025 շրջանավարտների և նրանց վիրտուալ ընկերոջ՝ AI Genius-ի կողմից։",
+  "main": "debug-browser.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.63.0"
+  }
+}

@@ -1,0 +1,89 @@
+/* =============================================================
+   responsive.css — laptop / tablet / mobile հարմարեցում (կանոն 60)
+   ============================================================= */
+
+/* ---------- Փոքր laptop ---------- */
+@media (max-width: 1280px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 300px; }
+  .temp-control__slider { width: 100px; }
+  .stat { min-width: 84px; }
+}
+
+/* ---------- Tablet ----------
+   Control panel-ը դառնում է կոմպակտ,
+   տեղեկատվական panel-ը տեղափոխվում է ներքև։ */
+@media (max-width: 1024px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(240px, 1fr) auto;
+  }
+  .side-panel {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: visible;
+    max-height: 46vh;
+    padding-bottom: .3rem;
+  }
+  .side-panel .panel { min-width: 300px; flex: 1 1 320px; }
+  .brand__subtitle { display: none; }
+  .control-panel { gap: .5rem .8rem; padding: .6rem .8rem; }
+  .message-area { max-height: 72px; }
+}
+
+/* ---------- Մեծ հեռախոս / փոքր tablet ---------- */
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+
+  .control-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control-panel__brand { justify-content: center; }
+  .brand__title { font-size: 1rem; }
+
+  .stats { justify-content: space-between; }
+  .stat { flex: 1 1 calc(50% - .25rem); min-width: 0; }
+
+  .temp-control { justify-content: space-between; }
+  .temp-control__slider { flex: 1; width: auto; }
+
+  .actions { margin-left: 0; justify-content: space-between; }
+  .actions .btn { flex: 1 1 auto; min-height: 44px; }
+  .switch { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+
+  .stage { padding: .5rem; gap: .5rem; }
+  .greenhouse { min-height: 44vh; }
+  .greenhouse__hint { font-size: .74rem; bottom: .5rem; }
+
+  .side-panel { flex-direction: column; max-height: none; overflow-x: visible; }
+  .side-panel .panel { min-width: 0; }
+
+  .plant-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plant-card { min-height: 52px; }
+
+  /* modal-ները զբաղեցնում են էկրանի գրեթե ամբողջ լայնությունը */
+  .modal__card,
+  .modal__card--narrow { width: calc(100vw - 1rem); max-height: 86vh; }
+
+  .toast-area { top: auto; bottom: .75rem; left: .5rem; right: .5rem; max-width: none; }
+  .toast { transform: translateY(20px); }
+  .toast--in { transform: none; }
+
+  .storage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Փոքր հեռախոս ---------- */
+@media (max-width: 420px) {
+  .plant-list { grid-template-columns: 1fr; }
+  .stat { flex: 1 1 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+  .storage-grid { grid-template-columns: 1fr; }
+  .splash__card { padding: 1.4rem 1.1rem; }
+  .plots-fallback { grid-template-columns: repeat(2, 1fr); gap: .6rem; padding: .8rem; }
+}
+
+/* ---------- Ցածր բարձրությամբ էկրաններ (landscape հեռախոս) ---------- */
+@media (max-height: 560px) and (orientation: landscape) {
+  .message-bar { display: none; }
+  .control-panel { padding: .4rem .6rem; }
+  .stat__label { display: none; }
+}

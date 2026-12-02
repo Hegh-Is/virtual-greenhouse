@@ -1,0 +1,252 @@
+
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Վիրտուալ ջերմոց — ՀԱԱՀ Վանաձոր</title>
+  <meta name="description" content="Վիրտուալ ջերմոց — ինտերակտիվ ուսուցողական սիմուլյատոր. բույսերի տնկում, աճ, ջրում, ջերմաստիճան և բերքահավաք։">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     SPLASH SCREEN (կանոն 5)
+     ============================================================ -->
+<div id="splash" class="splash">
+  <div class="splash__sky" aria-hidden="true">
+    <span class="splash__sun">☀️</span>
+    <span class="splash__leaf splash__leaf--1">🍃</span>
+    <span class="splash__leaf splash__leaf--2">🌿</span>
+    <span class="splash__leaf splash__leaf--3">🍃</span>
+  </div>
+
+  <div class="splash__card">
+    <div class="splash__emoji" aria-hidden="true">🌱</div>
+    <h1 class="splash__title">Վիրտուալ ջերմոց</h1>
+    <p class="splash__text">
+      Բարի գալուստ ՀԱԱՀ Վանաձոր մասնաճյուղի վիրտուալ ջերմոց։
+    </p>
+    <p class="splash__text">
+     Ստեղծված է սիրով
+    </p>
+    <button id="enter-btn" class="btn btn--primary btn--large" type="button">
+      Մուտք գործել ջերմոց
+    </button>
+  </div>
+
+  <div class="splash__ground" aria-hidden="true"></div>
+</div>
+
+<!-- ============================================================
+     ՀԻՄՆԱԿԱՆ ՀԱՎԵԼՎԱԾ
+     ============================================================ -->
+<div id="app" class="app" hidden>
+
+  <!-- ---------- ՎԵՐԵՎ. CONTROL PANEL (կանոն 6 / 81) ---------- -->
+  <header class="control-panel">
+    <div class="control-panel__brand">
+      <span class="brand__emoji" aria-hidden="true">🌱</span>
+      <div>
+        <h1 class="brand__title">Վիրտուալ ջերմոց</h1>
+        <p class="brand__subtitle">ՀԱԱՀ Վանաձոր մասնաճյուղ</p>
+      </div>
+    </div>
+
+    <div class="stats" role="group" aria-label="Ջերմոցի վիճակ">
+      <div class="stat">
+        <span class="stat__label">📅 Օր</span>
+        <span class="stat__value" id="stat-day">1</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">🌡 Ջերմաստիճան</span>
+        <span class="stat__value" id="stat-temp">24°C</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">💧 Ջուր (միջին)</span>
+        <span class="stat__value" id="stat-water">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label" id="stat-phase-label">☀️ Ցերեկ</span>
+        <span class="stat__value" id="stat-clock">00:00</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">CO₂ (ppm)</span>
+        <span class="stat__value" id="stat-co2">800</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Լույս (lux)</span>
+        <span class="stat__value" id="stat-light">30000</span>
+      </div>
+    </div>
+
+      <div class="temp-control" role="group" aria-label="Ջերմաստիճանի կառավարում">
+      <button id="temp-minus" class="btn btn--round" type="button" aria-label="Նվազեցնել ջերմաստիճանը">−</button>
+      <input id="temp-slider" class="temp-control__slider" type="range" min="0" max="45" step="1" value="24"
+             aria-label="Ջերմոցի ջերմաստիճանը">
+      <button id="temp-plus" class="btn btn--round" type="button" aria-label="Բարձրացնել ջերմաստիճանը">+</button>
+      <output id="temp-output" class="temp-control__value">24°C</output>
+    </div>
+
+      <div class="temp-control" role="group" aria-label="CO2 կառավարում">
+        <button id="co2-minus" class="btn btn--round" type="button" aria-label="Նվազեցնել CO2">−</button>
+        <input id="co2-slider" class="temp-control__slider" type="range" min="400" max="1500" step="10" value="800"
+               aria-label="CO2 ppm">
+        <button id="co2-plus" class="btn btn--round" type="button" aria-label="Բարձրացնել CO2">+</button>
+        <output id="co2-output" class="temp-control__value">800 ppm</output>
+      </div>
+
+      <div class="temp-control" role="group" aria-label="Լույսի կառավարում">
+        <label style="display:flex;align-items:center;gap:8px;margin-right:8px;">
+          <input id="light-manual" type="checkbox"> <span style="font-weight:600">Ցանկալի լույսի կարգավորում</span>
+        </label>
+        <button id="light-minus" class="btn btn--round" type="button" aria-label="Նվազեցնել լույսը">−</button>
+        <input id="light-slider" class="temp-control__slider" type="range" min="0" max="50000" step="100" value="30000"
+               aria-label="Լույս (lux)">
+        <button id="light-plus" class="btn btn--round" type="button" aria-label="Բարձրացնել լույսը">+</button>
+        <output id="light-output" class="temp-control__value">30000 lx</output>
+      </div>
+
+    <div class="actions">
+      <button id="btn-water-all" class="btn" type="button">💧 Ջրել</button>
+      <button id="btn-next-day" class="btn" type="button" hidden>⏭ Հաջորդ օր</button>
+      <button id="btn-challenges" class="btn" type="button">🎯 Մարտահրավերներ</button>
+      <button id="btn-storage" class="btn" type="button">🏠 Ամբար</button>
+      <label class="switch">
+        <input id="demo-toggle" type="checkbox">
+        <span class="switch__track" aria-hidden="true"></span>
+        <span class="switch__label">Demo Mode</span>
+      </label>
+      <button id="daynight-toggle" class="btn" type="button" title="Day / Night (Demo)">🌗 Day/Night</button>
+      <button id="btn-charts" class="btn" type="button">📈 Charts</button>
+      <button id="btn-reset" class="btn btn--ghost" type="button">↻ Վերականգնել</button>
+    </div>
+  </header>
+
+  <!-- ---------- ԿԵՆՏՐՈՆ. 3D ՋԵՐՄՈՑ + ԲՈՒՅՍԵՐԻ ՎԱՀԱՆԱԿ ---------- -->
+  <main class="stage">
+    <section class="greenhouse" aria-label="3D ջերմոց">
+      <div id="greenhouse-view" class="greenhouse__view"></div>
+      <div id="greenhouse-hint" class="greenhouse__hint">
+        Սեղմեք ազատ հողային հատվածին՝ բույս տնկելու համար
+      </div>
+      <div id="drops-layer" class="drops-layer" aria-hidden="true"></div>
+    </section>
+
+    <aside class="side-panel" aria-label="Բույսերի վահանակ">
+      <!-- Բույսերի ցուցակ (կանոն 82) -->
+      <section class="panel">
+        <h2 class="panel__title">🌿 Բույսերի ընտրություն</h2>
+        <div id="plant-list" class="plant-list"></div>
+        <div id="plant-info" class="info-box" hidden></div>
+      </section>
+
+      <!-- Ընտրված բույսի վահանակ (կանոն 49) -->
+      <section class="panel" id="selected-panel" hidden>
+        <h2 class="panel__title">Ընտրված բույս</h2>
+        <div id="selected-content"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ---------- ՆԵՐՔԵՎ. MESSAGE AREA (կանոն 6) ---------- -->
+
+  <footer class="message-bar">
+    <h2 class="message-bar__title">📋 Հաղորդագրություններ</h2>
+    <div id="message-area" class="message-area" role="log" aria-live="polite"></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     MODAL-ՆԵՐ
+     ============================================================ -->
+
+<!-- Բույսի ընտրություն plot-ի համար -->
+<div class="modal" id="modal-picker" hidden>
+  <div class="modal__backdrop" data-close="modal-picker"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <header class="modal__header">
+      <h2 id="picker-title" class="modal__title">🌱 Ընտրեք բույս</h2>
+      <button class="btn btn--round" type="button" data-close="modal-picker" aria-label="Փակել">✕</button>
+    </header>
+    <div class="modal__body" id="picker-body"></div>
+  </div>
+</div>
+
+<!-- Մարտահրավերներ (կանոն 40) -->
+<div class="modal" id="modal-challenges" hidden>
+  <div class="modal__backdrop" data-close="modal-challenges"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="challenges-title">
+    <header class="modal__header">
+      <h2 id="challenges-title" class="modal__title">🎯 Մարտահրավերներ</h2>
+      <button class="btn btn--round" type="button" data-close="modal-challenges" aria-label="Փակել">✕</button>
+    </header>
+    <div class="modal__body" id="challenges-body"></div>
+  </div>
+</div>
+
+<!-- Ամբար (կանոն 46) -->
+<div class="modal" id="modal-storage" hidden>
+  <div class="modal__backdrop" data-close="modal-storage"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="storage-title">
+    <header class="modal__header">
+      <h2 id="storage-title" class="modal__title">🏠 Վիրտուալ ամբար</h2>
+      <button class="btn btn--round" type="button" data-close="modal-storage" aria-label="Փակել">✕</button>
+    </header>
+    <div class="modal__body" id="storage-body"></div>
+  </div>
+</div>
+
+<!-- Հաստատում (կանոն 66 / 85) -->
+<div class="modal" id="modal-confirm" hidden>
+  <div class="modal__backdrop" data-close="modal-confirm"></div>
+  <div class="modal__card modal__card--narrow" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <header class="modal__header">
+      <h2 id="confirm-title" class="modal__title">↻ Վերականգնել սիմուլյացիան</h2>
+      <button class="btn btn--round" type="button" data-close="modal-confirm" aria-label="Փակել">✕</button>
+    </header>
+    <div class="modal__body">
+      <p id="confirm-text">
+        Վստա՞հ եք, որ ցանկանում եք սկսել նոր սիմուլյացիա։
+        Բոլոր բույսերը և ամբարի տվյալները կջնջվեն։
+      </p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" type="button" data-close="modal-confirm">Չեղարկել</button>
+        <button id="confirm-ok" class="btn btn--danger" type="button">Այո, վերականգնել</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts modal -->
+<div class="modal" id="modal-charts" hidden>
+  <div class="modal__backdrop" data-close="modal-charts"></div>
+  <div class="modal__card modal__card--huge" role="dialog" aria-modal="true" aria-labelledby="charts-title">
+    <header class="modal__header">
+      <h2 id="charts-title" class="modal__title">📈 Միկրոկլիմայի վերլուծություն</h2>
+      <div>
+        <button id="charts-fullscreen-toggle" class="btn btn--ghost" type="button" title="Fullscreen">⤢</button>
+        <button class="btn btn--round" type="button" data-close="modal-charts" aria-label="Փակել">✕</button>
+      </div>
+    </header>
+    <div class="modal__body" id="charts-body">
+      <!-- Canvases are injected dynamically when Charts are opened -->
+      <div class="charts-grid" style="min-height:40vh"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast-եր -->
+<div id="toast-area" class="toast-area" aria-live="polite" aria-atomic="false"></div>
+
+<!-- Բերքահավաքի անիմացիայի շերտ (կանոն 47) -->
+<div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
